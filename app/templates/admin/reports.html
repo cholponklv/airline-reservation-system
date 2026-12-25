@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1>Reports</h1>
+
+<h2>Sales Report</h2>
+<div class="table-wrap">
+<table>
+    <tr><th>Airline</th><th>Paid reservations</th><th>Sold tickets</th><th>Total revenue</th></tr>
+    {% for row in sales_report %}
+    <tr>
+        <td>{{ row.airline }}</td>
+        <td>{{ row.paid_reservations }}</td>
+        <td>{{ row.sold_tickets }}</td>
+        <td>{{ row.revenue|money }}</td>
+    </tr>
+    {% endfor %}
+    <tr>
+        <th>Total</th>
+        <th>{{ sales_report|sum(attribute="paid_reservations") }}</th>
+        <th>{{ sales_report|sum(attribute="sold_tickets") }}</th>
+        <th>{{ sales_report|sum(attribute="revenue")|money }}</th>
+    </tr>
+</table>
+</div>
+
+<h2>Flight Report</h2>
+<div class="table-wrap">
+<table>
+    <tr><th>Flight</th><th>Route</th><th>Departure</th><th>Status</th><th>Total seats</th><th>Booked seats</th><th>Available seats</th><th>Occupancy</th></tr>
+    {% for row in flight_report %}
+    <tr>
+        <td>{{ row.flight_number }}</td>
+        <td>{{ row.departure_city }} - {{ row.arrival_city }}</td>
+        <td>{{ row.departure_time|datetime }}</td>
+        <td>{{ row.status|capitalize }}</td>
+        <td>{{ row.total_seats }}</td>
+        <td>{{ row.booked_seats }}</td>
+        <td>{{ row.available_seats }}</td>
+        <td>{{ row.occupancy or 0 }}%</td>
+    </tr>
+    {% endfor %}
+</table>
+</div>
+
+<h2>Booking Report</h2>
+{% set rows = booking_report %}
+{% include "admin/_booking_table.html" %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Admins{% endblock %}
+{% block content %}
+<h1>Admins</h1>
+<h2>Add admin</h2>
+<form class="form form-row" method="post">
+    <label>Full name <input name="full_name" maxlength="100" required></label>
+    <label>Email <input type="email" name="email" maxlength="100" required></label>
+    <label>Password (at least 8 characters) <input type="password" name="password" minlength="8" required></label>
+    <button>Save</button>
+</form>
+
+<div class="table-wrap">
+<table>
+    <tr><th>Name</th><th>Email</th><th>Created</th></tr>
+    {% for admin in admins %}
+    <tr><td>{{ admin.full_name }}</td><td>{{ admin.email }}</td><td>{{ admin.created_at|datetime }}</td></tr>
+    {% endfor %}
+</table>
+</div>
+{% endblock %}

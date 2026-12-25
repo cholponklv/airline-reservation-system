@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %} - Airline Reservation System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav>
+        <a class="site-name" href="{{ url_for('search') }}">Airline Reservation System</a>
+        {% if session.role == 'admin' %}
+            <a href="{{ url_for('admin.airports') }}">Airports</a>
+            <a href="{{ url_for('admin.airlines') }}">Airlines</a>
+            <a href="{{ url_for('admin.routes') }}">Routes</a>
+            <a href="{{ url_for('admin.flights') }}">Flights</a>
+            <a href="{{ url_for('admin.reservations') }}">Reservations</a>
+            <a href="{{ url_for('admin.reports') }}">Reports</a>
+            <a href="{{ url_for('admin.admins') }}">Admins</a>
+        {% else %}
+            <a href="{{ url_for('search') }}">Search Flights</a>
+        {% endif %}
+        {% if session.role == 'customer' %}
+            <a href="{{ url_for('reservations') }}">My Reservations</a>
+        {% endif %}
+        {% if session.role %}
+            <form class="logout" method="post" action="{{ url_for('logout') }}">
+                <span>{{ session.full_name }}</span>
+                <button class="link-button">Logout</button>
+            </form>
+        {% else %}
+            <a href="{{ url_for('login') }}">Login</a>
+            <a href="{{ url_for('register') }}">Register</a>
+        {% endif %}
+    </nav>
+
+    <main>
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+            <p class="message {{ category }}" role="alert">{{ message }}</p>
+        {% endfor %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

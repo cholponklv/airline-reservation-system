@@ -1,0 +1,16 @@
+{# Needs "seats" and "input_type": checkbox for booking, radio for changing one seat. #}
+<p class="legend">
+    <span class="seat-example available"></span> Available
+    <span class="seat-example occupied"></span> {{ "Occupied" if input_type == "checkbox" else "Not available" }}
+    <span class="seat-example selected"></span> Selected
+</p>
+<div class="seat-map">
+    {% for seat in seats %}
+    {# "12C" is placed in grid row 12 and column 3. #}
+    <label class="seat" style="grid-row: {{ seat.seat_number[:-1] }}; grid-column: {{ 'ABCD'.index(seat.seat_number[-1]) + 1 }}">
+        <input type="{{ input_type }}" name="seat" value="{{ seat.seat_id }}" data-price="{{ seat.price }}"
+               {% if not seat.is_available %}disabled{% endif %}>
+        <span>{{ seat.seat_number }}<small>{{ seat.seat_class|capitalize }}<br>{{ "{:,.0f}".format(seat.price) }} KGS</small></span>
+    </label>
+    {% endfor %}
+</div>

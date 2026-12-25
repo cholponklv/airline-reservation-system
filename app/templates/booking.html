@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Passengers{% endblock %}
+{% block content %}
+<h1>Passenger Information</h1>
+{% include "_flight.html" %}
+
+<form class="form" method="post" action="{{ url_for('review', flight_id=flight.flight_id) }}">
+    {% for seat in seats %}
+    {% set id = seat.seat_id|string %}
+    <fieldset>
+        <legend>Passenger {{ loop.index }} - seat {{ seat.seat_number }} ({{ seat.seat_class }}), {{ seat.price|money }}</legend>
+        <input type="hidden" name="seat" value="{{ id }}">
+        <label>First name <input name="first_name_{{ id }}" maxlength="50" value="{{ form['first_name_' + id] }}" required></label>
+        <label>Last name <input name="last_name_{{ id }}" maxlength="50" value="{{ form['last_name_' + id] }}" required></label>
+        <label>Passport number <input name="passport_number_{{ id }}" pattern="[A-Za-z0-9]{5,20}" title="5-20 letters and digits" value="{{ form['passport_number_' + id] }}" required></label>
+        <label>Date of birth <input type="date" name="date_of_birth_{{ id }}" value="{{ form['date_of_birth_' + id] }}" required></label>
+    </fieldset>
+    {% endfor %}
+    <button>Review reservation</button>
+</form>
+{% endblock %}

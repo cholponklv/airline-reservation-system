@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Flights{% endblock %}
+{% block content %}
+<h1>{{ departure_city }} to {{ arrival_city }}</h1>
+<p>{{ departure_date.strftime("%d %b %Y") }}, passengers: {{ passengers }}.
+   <a href="{{ url_for('search') }}">New search</a></p>
+
+{% if flights %}
+<div class="table-wrap">
+<table>
+    <tr>
+        <th>Airline</th><th>Flight</th><th>From</th><th>To</th>
+        <th>Departure</th><th>Arrival</th><th>Available seats</th><th>Starting price</th><th></th>
+    </tr>
+    {% for flight in flights %}
+    <tr>
+        <td>{{ flight.airline }}</td>
+        <td>{{ flight.flight_number }}</td>
+        <td>{{ flight.departure_airport }} ({{ flight.departure_code }})</td>
+        <td>{{ flight.arrival_airport }} ({{ flight.arrival_code }})</td>
+        <td>{{ flight.departure_time|datetime }}</td>
+        <td>{{ flight.arrival_time|datetime }}</td>
+        <td>{{ flight.available_seats }}</td>
+        <td>{{ flight.starting_price|money }}</td>
+        <td><a class="button" href="{{ url_for('seats', flight_id=flight.flight_id, passengers=passengers) }}">View seats</a></td>
+    </tr>
+    {% endfor %}
+</table>
+</div>
+{% else %}
+<p>No flights with enough free seats were found for this date.</p>
+{% endif %}
+{% endblock %}

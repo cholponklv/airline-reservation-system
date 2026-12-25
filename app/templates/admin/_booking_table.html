@@ -1,0 +1,19 @@
+<div class="table-wrap">
+<table>
+    <tr><th>ID</th><th>Customer</th><th>Flight</th><th>Route</th><th>Passengers</th><th>Total</th><th>Status</th><th>Payment</th><th>Booking date</th><th></th></tr>
+    {% for reservation in rows %}
+    <tr>
+        <td>{{ reservation.reservation_id }}</td>
+        <td>{{ reservation.customer }}</td>
+        <td>{{ reservation.flight_number }}</td>
+        <td>{{ reservation.departure_city }} - {{ reservation.arrival_city }}</td>
+        <td>{{ reservation.passengers }}</td>
+        <td>{{ reservation.amount|money }}</td>
+        <td>{{ reservation.status|capitalize }}</td>
+        <td>{{ reservation.payment_status|capitalize }}</td>
+        <td>{{ reservation.booking_date|datetime }}</td>
+        <td><a href="{{ url_for('reservation', reservation_id=reservation.reservation_id) }}">Details</a></td>
+    </tr>
+    {% endfor %}
+</table>
+</div>

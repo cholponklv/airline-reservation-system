@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<h1>Register</h1>
+<form class="form" method="post">
+    <label>Full name <input name="full_name" maxlength="100" value="{{ request.form.full_name }}" required></label>
+    <label>Email <input type="email" name="email" maxlength="100" value="{{ request.form.email }}" required></label>
+    <label>Password (at least 8 characters) <input type="password" name="password" minlength="8" required></label>
+    <button>Register</button>
+</form>
+<p>Already registered? <a href="{{ url_for('login') }}">Login</a></p>
+{% endblock %}

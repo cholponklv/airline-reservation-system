@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Flight Seats{% endblock %}
+{% block content %}
+<h1>Flight Seats</h1>
+{% include "_flight.html" %}
+<p>Only seats that were never sold can be changed or deleted.</p>
+
+{% if flight.status == "scheduled" %}
+<form class="form form-row" method="post">
+    <label>Seat number <input name="seat_number" pattern="[1-9][0-9]?[A-Da-d]" title="Row and letter A-D, for example 6A" required></label>
+    <label>Class
+        <select name="seat_class">
+            <option value="economy">Economy</option>
+            <option value="business">Business</option>
+        </select>
+    </label>
+    <button>Add seat</button>
+</form>
+{% endif %}
+
+<div class="table-wrap">
+<table>
+    <tr><th>Seat</th><th>Class</th><th>Status</th><th></th></tr>
+    {% for seat in seats %}
+    <tr>
+        <td>{{ seat.seat_number }}</td>
+        <td>{{ seat.seat_class|capitalize }}</td>
+        <td>{{ "Occupied" if seat.active_tickets else "Free" }}</td>
+        <td class="actions">
+            {% if not seat.all_tickets and flight.status == "scheduled" %}
+            <form method="post" action="{{ url_for('admin.change_flight_seat', seat_id=seat.seat_id, action='change-class') }}">
+                <button class="small">Make {{ "economy" if seat.seat_class == "business" else "business" }}</button>
+            </form>
+            <form method="post" action="{{ url_for('admin.change_flight_seat', seat_id=seat.seat_id, action='delete') }}" onsubmit="return confirm('Delete this seat?')">
+                <button class="danger small">Delete</button>
+            </form>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+</div>
+{% endblock %}

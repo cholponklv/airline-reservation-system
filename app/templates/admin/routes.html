@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Routes{% endblock %}
+{% block content %}
+<h1>Routes</h1>
+<h2>{{ "Edit route" if editing else "Add route" }}</h2>
+<form class="form form-row" method="post">
+    {% for field, label in [("departure_airport_id", "From"), ("arrival_airport_id", "To")] %}
+    <label>{{ label }}
+        <select name="{{ field }}" required>
+            <option value="">Select an airport</option>
+            {% for airport in airports %}
+            <option value="{{ airport.airport_id }}" {% if editing and editing[field] == airport.airport_id %}selected{% endif %}>{{ airport.city }} ({{ airport.iata_code }})</option>
+            {% endfor %}
+        </select>
+    </label>
+    {% endfor %}
+    <button>Save</button>
+    {% if editing %}<a href="{{ url_for('admin.routes') }}">Cancel</a>{% endif %}
+</form>
+
+<div class="table-wrap">
+<table>
+    <tr><th>From</th><th>To</th><th></th></tr>
+    {% for route in routes %}
+    <tr>
+        <td>{{ route.departure }}</td>
+        <td>{{ route.arrival }}</td>
+        <td class="actions">
+            <a href="{{ url_for('admin.edit_route', route_id=route.route_id) }}">Edit</a>
+            <form method="post" action="{{ url_for('admin.delete_route', route_id=route.route_id) }}" onsubmit="return confirm('Delete this route?')">
+                <button class="danger small">Delete</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+</div>
+{% endblock %}

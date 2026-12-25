@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Review{% endblock %}
+{% block content %}
+<h1>Review Reservation</h1>
+{% include "_flight.html" %}
+
+<form method="post" action="{{ url_for('book', flight_id=flight.flight_id) }}">
+    <div class="table-wrap">
+    <table>
+        <tr><th>Passenger</th><th>Passport</th><th>Date of birth</th><th>Seat</th><th>Class</th><th>Price</th></tr>
+        {% for seat, passenger in rows %}
+        <tr>
+            <td>{{ passenger.first_name }} {{ passenger.last_name }}</td>
+            <td>{{ passenger.passport_number }}</td>
+            <td>{{ passenger.date_of_birth }}</td>
+            <td>{{ seat.seat_number }}</td>
+            <td>{{ seat.seat_class|capitalize }}</td>
+            <td>{{ seat.price|money }}</td>
+        </tr>
+        {% endfor %}
+        <tr><th colspan="5">Total</th><th>{{ total|money }}</th></tr>
+    </table>
+    </div>
+
+    {% for seat, passenger in rows %}
+    <input type="hidden" name="seat" value="{{ seat.seat_id }}">
+    {% for field in ["first_name", "last_name", "passport_number", "date_of_birth"] %}
+    <input type="hidden" name="{{ field }}_{{ seat.seat_id }}" value="{{ passenger[field] }}">
+    {% endfor %}
+    {% endfor %}
+
+    <button>Create reservation</button>
+    <button class="secondary" name="edit" value="1" formaction="{{ url_for('review', flight_id=flight.flight_id) }}">Edit passengers</button>
+</form>
+{% endblock %}

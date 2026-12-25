@@ -1,0 +1,5 @@
+<p class="flight-info">
+    <strong>{{ flight.airline }}, {{ flight.flight_number }}</strong><br>
+    {{ flight.departure_city }} ({{ flight.departure_code }}) to {{ flight.arrival_city }} ({{ flight.arrival_code }})<br>
+    {{ flight.departure_time|datetime }} - {{ flight.arrival_time|datetime }}
+</p>

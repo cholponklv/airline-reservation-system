@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Flights{% endblock %}
+{% block content %}
+<h1>Flights</h1>
+<p><a class="button" href="{{ url_for('admin.new_flight') }}">Create flight</a></p>
+<div class="table-wrap">
+<table>
+    <tr><th>Flight</th><th>Airline</th><th>Route</th><th>Departure</th><th>Arrival</th><th>Base price</th><th>Status</th><th></th></tr>
+    {% for flight in flights %}
+    <tr>
+        <td>{{ flight.flight_number }}</td>
+        <td>{{ flight.airline }}</td>
+        <td>{{ flight.departure_code }} - {{ flight.arrival_code }}</td>
+        <td>{{ flight.departure_time|datetime }}</td>
+        <td>{{ flight.arrival_time|datetime }}</td>
+        <td>{{ flight.base_price|money }}</td>
+        <td>{{ flight.status|capitalize }}</td>
+        <td class="actions">
+            <a href="{{ url_for('admin.flight_seats', flight_id=flight.flight_id) }}">Seats</a>
+            {% if flight.can_change %}
+            <a href="{{ url_for('admin.edit_flight', flight_id=flight.flight_id) }}">Edit</a>
+            <form method="post" action="{{ url_for('admin.cancel_flight', flight_id=flight.flight_id) }}"
+                  onsubmit="return confirm('Cancel this flight and all its reservations?')">
+                <button class="danger small">Cancel flight</button>
+            </form>
+            {% elif flight.can_complete %}
+            <form method="post" action="{{ url_for('admin.complete_flight', flight_id=flight.flight_id) }}">
+                <button class="small">Mark completed</button>
+            </form>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+</div>
+{% endblock %}

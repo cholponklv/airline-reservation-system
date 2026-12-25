@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}E-ticket {{ ticket.ticket_id }}{% endblock %}
+{% block content %}
+<div class="ticket">
+    <h1>E-ticket</h1>
+    <table>
+        <tr><th>Ticket ID</th><td>{{ ticket.ticket_id }}</td></tr>
+        <tr><th>Reservation ID</th><td>{{ ticket.reservation_id }}</td></tr>
+        <tr><th>Passenger</th><td>{{ ticket.first_name }} {{ ticket.last_name }}</td></tr>
+        <tr><th>Airline</th><td>{{ flight.airline }}</td></tr>
+        <tr><th>Flight number</th><td>{{ flight.flight_number }}</td></tr>
+        <tr><th>Departure airport</th><td>{{ flight.departure_airport }}, {{ flight.departure_city }} ({{ flight.departure_code }})</td></tr>
+        <tr><th>Arrival airport</th><td>{{ flight.arrival_airport }}, {{ flight.arrival_city }} ({{ flight.arrival_code }})</td></tr>
+        <tr><th>Departure</th><td>{{ flight.departure_time|datetime }}</td></tr>
+        <tr><th>Seat</th><td>{{ ticket.seat_number }}</td></tr>
+        <tr><th>Class</th><td>{{ ticket.seat_class|capitalize }}</td></tr>
+        <tr><th>Price</th><td>{{ ticket.price|money }}</td></tr>
+        <tr><th>Payment status</th><td>{{ ticket.payment_status|capitalize }}</td></tr>
+    </table>
+</div>
+<p class="no-print">
+    <button onclick="window.print()">Print Ticket</button>
+    <a href="{{ url_for('reservation', reservation_id=ticket.reservation_id) }}">Back to reservation</a>
+</p>
+{% endblock %}

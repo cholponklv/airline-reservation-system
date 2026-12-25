@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Reservation {{ reservation.reservation_id }}{% endblock %}
+{% block content %}
+{% set is_owner = session.user_id == reservation.user_id %}
+<h1>Reservation {{ reservation.reservation_id }}</h1>
+{% include "_flight.html" %}
+<p>
+    Booked by: {{ reservation.full_name }}, {{ reservation.booking_date|datetime }}<br>
+    Reservation status: <strong>{{ reservation.status|capitalize }}</strong><br>
+    Payment status: <strong>{{ reservation.payment_status|capitalize }}</strong>
+    {% if reservation.payment_date %}
+    ({{ reservation.payment_method|replace("_", " ") }}, {{ reservation.payment_date|datetime }})
+    {% endif %}
+</p>
+
+<div class="table-wrap">
+<table>
+    <tr><th>Ticket</th><th>Passenger</th><th>Passport</th><th>Seat</th><th>Class</th><th>Price</th><th>Status</th>{% if is_owner %}<th></th>{% endif %}</tr>
+    {% for ticket in tickets %}
+    <tr>
+        <td>{{ ticket.ticket_id }}</td>
+        <td>{{ ticket.first_name }} {{ ticket.last_name }}</td>
+        <td>{{ ticket.passport_number }}</td>
+        <td>{{ ticket.seat_number }}</td>
+        <td>{{ ticket.seat_class|capitalize }}</td>
+        <td>{{ ticket.price|money }}</td>
+        <td>{{ ticket.status|capitalize }}</td>
+        {% if is_owner %}
+        <td class="actions">
+            {% if ticket.status == "issued" %}
+            <a href="{{ url_for('ticket', ticket_id=ticket.ticket_id) }}">E-ticket</a>
+            {% endif %}
+            {% if ticket.status != "cancelled" and reservation.can_change %}
+            <a href="{{ url_for('change_seat', ticket_id=ticket.ticket_id) }}">Change seat</a>
+            {% endif %}
+        </td>
+        {% endif %}
+    </tr>
+    {% endfor %}
+    <tr><th colspan="5">Total</th><th>{{ reservation.amount|money }}</th><th></th>{% if is_owner %}<th></th>{% endif %}</tr>
+</table>
+</div>
+
+{% if is_owner and reservation.can_change %}
+    {% if reservation.status == "pending" %}
+    <form class="form" method="post" action="{{ url_for('pay', reservation_id=reservation.reservation_id) }}">
+        <label>Payment method (simulation)
+            <select name="payment_method">
+                {% for method in payment_methods %}
+                <option value="{{ method }}">{{ method|replace("_", " ")|capitalize }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <button>Confirm Payment</button>
+    </form>
+    {% endif %}
+    {% if reservation.status != "cancelled" %}
+    <form method="post" action="{{ url_for('cancel', reservation_id=reservation.reservation_id) }}"
+          onsubmit="return confirm('Cancel this reservation?')">
+        <button class="danger">Cancel reservation</button>
+    </form>
+    {% endif %}
+{% endif %}
+{% endblock %}

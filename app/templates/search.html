@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Search Flights{% endblock %}
+{% block content %}
+<h1>Search Flights</h1>
+<form class="form form-row" action="{{ url_for('flights') }}">
+    <label>From
+        <select name="from" required>
+            <option value="">Select a city</option>
+            {% for row in cities %}<option>{{ row.city }}</option>{% endfor %}
+        </select>
+    </label>
+    <label>To
+        <select name="to" required>
+            <option value="">Select a city</option>
+            {% for row in cities %}<option>{{ row.city }}</option>{% endfor %}
+        </select>
+    </label>
+    <label>Departure date
+        <input type="date" name="date" min="{{ today }}" required>
+    </label>
+    <label>Number of passengers
+        <input type="number" name="passengers" min="1" max="{{ max_passengers }}" value="1" required>
+    </label>
+    <button>Search flights</button>
+</form>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Select Seats{% endblock %}
+{% block content %}
+<h1>Select Seats</h1>
+{% include "_flight.html" %}
+<p>Select {{ passengers }} seat{{ "s" if passengers > 1 }}, one for every passenger.</p>
+
+<form id="seat-form" action="{{ url_for('passenger_form', flight_id=flight.flight_id) }}">
+    <input type="hidden" name="passengers" value="{{ passengers }}">
+    {% set input_type = "checkbox" %}
+    {% include "_seat_map.html" %}
+    <p>Selected: <span id="count">0</span> of {{ passengers }}. Total: <span id="total">0</span> KGS</p>
+    <button>Continue</button>
+</form>
+
+<script>
+    // Shows the total and does not let the user select too many seats.
+    // The server checks the seats and calculates the price again.
+    const form = document.getElementById("seat-form");
+    const maxSeats = {{ passengers }};
+
+    function updateTotal() {
+        const selected = form.querySelectorAll("input[name=seat]:checked");
+        let total = 0;
+        selected.forEach(seat => total += Number(seat.dataset.price));
+        document.getElementById("count").textContent = selected.length;
+        document.getElementById("total").textContent = total.toLocaleString("en-US");
+        return selected.length;
+    }
+
+    form.addEventListener("change", event => {
+        if (updateTotal() > maxSeats) {
+            event.target.checked = false;
+            updateTotal();
+        }
+    });
+    // The browser can restore selected seats after the Back button.
+    window.addEventListener("pageshow", updateTotal);
+</script>
+{% endblock %}
